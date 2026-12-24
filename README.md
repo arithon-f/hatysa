@@ -1,5 +1,9 @@
 # Hatysa
 
+![The opening screen of Hatysa](docs/images/opening-screen.jpg)
+
+<sub>Space images: NASA and ESO/Igor Chekalin. See the [credits](CREDITS.md).</sub>
+
 Do you feel like your copy of *Master of Orion* (2016) is way too slow? Even though you're using the official Mac version of the game? Did you try using Crossover/Wine to play the Windows version and realised it worked even worse? Well, this project is for you.
 
 I really like this version of Master of Orion. It's the closest to MOO2. But the game is showing its age, uses SWF for every screen, and works increasingly slower the more you play and the bigger the galaxy you play in. After suffering with one more game with a 15 minute turn wait in the endgame, I decided to try and do this.
@@ -29,12 +33,16 @@ Hatysa finds the game, or lets you choose the GOG installer. It asks for the UCP
 
 Hatysa is not notarized by Apple, so macOS blocks a downloaded copy the first time. Try to open it, then go to **System Settings ▸ Privacy & Security** and click **Open Anyway**. An app you build yourself is not blocked.
 
+[Installing Hatysa](docs/installing.md) covers each step in more detail, along with error messages, updates and how to uninstall.
+
 ## What is different from the original
 
 - Battles are resolved automatically. There is no manual tactical combat.
 - There is no multiplayer.
 - The interface is in English only.
 - There are a series of options to modernize the UI of the game, that are off by default.
+
+[Playing Hatysa](docs/playing.md) explains the options, keyboard shortcuts, saves, mods and custom races.
 
 ## Build it
 
@@ -58,7 +66,7 @@ The build needs the game too, because the engine compiles against the game's own
 | `mods/Adaptive Autobuild/` | An optional mod with a smarter autobuild. To use it, copy its folder to `~/Master of Orion/Mods` |
 | `free/` | Planet, nebula and asteroid images made from public NASA, ESA and ESO material |
 
-[docs/installer.md](docs/installer.md) explains the setup in detail. Most code comments are in Spanish. Issues and pull requests in English or Spanish are welcome.
+[docs/architecture.md](docs/architecture.md) explains how the parts work together, and [docs/installer.md](docs/installer.md) explains the setup in detail. If you want to help, read [CONTRIBUTING.md](CONTRIBUTING.md) first. Most code comments are in Spanish. Issues and pull requests in English or Spanish are welcome.
 
 Please don't add files from the game or from UCP to this repository, or code copied from them.
 
