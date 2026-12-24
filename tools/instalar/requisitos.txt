@@ -1,0 +1,15 @@
+# Paquetes que usan instalar.py y los scripts de extracción (CPython 3.13 arm64). Instalar con --no-deps:
+# UnityPy declara además fmod_toolkit, que trae la librería propietaria de FMOD y aquí no se usa (tools/rutas.py, tools/fsb5.py).
+archspec==0.2.9
+astc-encoder-py==0.1.12
+attrs==26.1.0
+brotli==1.2.1
+etcpak==0.9.15
+fonttools==4.69.1
+fsspec==2026.9.0
+lz4==4.4.5
+numpy==2.5.5
+pillow==13.0.0
+texture2ddecoder==1.0.6
+tpk-ar==0.2.4
+UnityPy==1.25.4

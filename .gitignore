@@ -1,0 +1,8 @@
+.DS_Store
+/build/
+/free/mapas/1024/
+.build/
+bin/
+obj/
+__pycache__/
+*.save

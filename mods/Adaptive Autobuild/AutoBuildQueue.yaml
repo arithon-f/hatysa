@@ -1,0 +1,27 @@
+---
+- collection: &Backend.Settlements.AutoBuildQueue
+    items:
+          # The native port picks for this template by measuring each planet (GameSession.Adaptive.cs).
+          # The original game can't do that, so there it follows the list below.
+          - key: adaptive
+            name: ADAPTIVE_AUTO_BUILD
+            description: ADAPTIVE_AUTO_BUILD_DESC
+            auto_filter: true
+            queue:
+                - item: structure_automated_factory
+                - item: structure_hydroponic_farm
+                - item: structure_research_laboratory
+                - item: structure_marine_barracks
+                - item: structure_star_base
+                - item: structure_gravity_generators
+                - item: structure_alien_management_center
+                - item: structure_colonial_revenue_services
+                - item: structure_crust_prospecting
+                - item: structure_biospheres
+                - item: structure_robominers
+                - item: structure_holo_simulator
+                - item: structure_space_port
+                - item: structure_battlestation
+                - item: structure_star_fortress
+                - item: structure_global_dna_scanner
+...

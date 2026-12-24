@@ -1,0 +1,11 @@
+Adaptive Autobuild
+
+Adds Adaptive, an autobuild template that picks buildings by what they add to the planet, how soon they pay back and what the empire needs:
+- Builds an early Star Base in each colony, prioritizing food during starvation or a factory when production is low
+- Hunger, strikes and heavy pollution come first
+- Credits count more when income is low, and research when rivals are ahead
+- Higher defense priority near enemies
+- Builds missing defenses when no structure pays back quickly; uses Trade Goods last, unless the treasury is nearly empty
+- Automatic cleanup is on by default and stays off in colonies where you disable it
+
+Excludes ships, victory structures, and the Antaran Portal. Player only; disabling the mod reverts Adaptive colonies to Default.

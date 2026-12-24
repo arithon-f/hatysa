@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <!-- MOO_OUT: salida propia de una copia de trabajo (tools/compilar_servidor.sh) -->
+    <MooOut>$(MOO_OUT)</MooOut>
+    <MooOut Condition="'$(MooOut)' == ''">$(HOME)/Builds/MOO2016</MooOut>
+    <!-- De aquí salen las DLL del juego para compilar: raíz de datos (docs/installer.md) -->
+    <MooData>$(MOO_DATA_DIR)</MooData>
+    <MooData Condition="'$(MooData)' == ''">$(HOME)/Builds/MOO2016</MooData>
+    <MooManaged>$(MooData)/game/Data/Managed</MooManaged>
+    <MooManaged Condition="!Exists('$(MooManaged)')">/Applications/Master of Orion.app/Contents/Resources/game/MasterOfOrion.app/Contents/Resources/Data/Managed</MooManaged>
+    <!-- Las rutas de este Mac no quedan escritas en lo compilado -->
+    <PathMap>$(MSBuildThisFileDirectory)=/src/,$(MooOut)/=/out/</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+    <BaseOutputPath>$(MooOut)/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MooOut)/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
