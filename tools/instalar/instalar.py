@@ -27,6 +27,7 @@ import os
 import plistlib
 import queue
 import re
+import resource
 import shlex
 import shutil
 import signal
@@ -841,6 +842,10 @@ def main():
     if args.check:
         revisar(args, raiz, mods, config)
         return 0
+
+    # Una app abierta desde Finder parte con 256 archivos abiertos como máximo y UnityPy abre todos los del juego a la vez
+    duro = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
+    resource.setrlimit(resource.RLIMIT_NOFILE, (10240 if duro == resource.RLIM_INFINITY else min(10240, duro), duro))
 
     def cancelar(*_):
         global pendiente
