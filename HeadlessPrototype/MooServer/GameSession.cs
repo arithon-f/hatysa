@@ -36,6 +36,8 @@ public sealed partial class GameSession
 
     public GameSession()
     {
+        // El puntaje de cada turno crea TimelineManager, que sin esto abre ~/Documents: macOS pide permiso y, si se niega, el turno falla
+        TimelineManager.JenkinsFolder = DefaultSavesDir;
         // Prevent Telemetry from touching Unity GameObjects
         var telemetryInstField = typeof(Telemetry).GetField("instance", BindingFlags.Static | BindingFlags.NonPublic);
         telemetryInstField?.SetValue(null, RuntimeHelpers.GetUninitializedObject(typeof(Telemetry)));
