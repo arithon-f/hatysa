@@ -94,8 +94,14 @@ extension GameStore {
         }
         var params: [String: Any] = ["fleetId": order.fleetId, "shipIds": order.shipIds, "kind": order.kind, "revealAll": revealAll]
         if let tf = order.targetFleetId { params["targetFleetId"] = tf }
-        if order.kind == "antares" { statusBanner = "The battle at Antares has begun." }   // la simulación tarda unos segundos
-        await runFleetOrder("combat_attack", params, keepFleet: order.fleetId)
+        if await offerTactical(params, keepFleet: order.fleetId) { return }   // dirigirla o resolverla sola (GameStore+Tactico.swift)
+        await runCombatAttack(params, keepFleet: order.fleetId)
+    }
+
+    /// El motor pelea la batalla en automático.
+    func runCombatAttack(_ params: [String: Any], keepFleet: Int) async {
+        if params["kind"] as? String == "antares" { statusBanner = "The battle at Antares has begun." }   // la simulación tarda unos segundos
+        await runFleetOrder("combat_attack", params, keepFleet: keepFleet)
     }
 
     /// Hover sobre una flota o un planeta (GalaxyMetalView): con una flota propia elegida, compara fuerzas (SWFFleetCompare).

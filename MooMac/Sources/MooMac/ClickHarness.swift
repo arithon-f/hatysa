@@ -7,6 +7,7 @@ import SwiftUI
 /// en coordenadas del diseño 1440×900 (d = arrastre con botón izquierdo, p,x1,y1,x2,y2,segundos = arrastre a velocidad pareja, r = clic derecho, h = hover, t = escribir texto, k = una tecla: return, esc, delete, tab, space,
 /// home, pageup, pagedown, up, down, left, right o el carácter; con m,shift o m,ctrl la tecla y el clic lo llevan;
 /// k,cmd-<letra> = atajo del menú de la app, p. ej. k,cmd-o para Load Game…).
+/// En la batalla dirigida, «@own1» o «@enemy2» en lugar de x,y es el líder de ese escuadrón; w,x,y = doble clic; m,alt = Option.
 /// Cada paso envía el evento a la ventana con NSWindow.sendEvent (pasa por el hit-testing de AppKit y SwiftUI),
 /// registra qué vista lo recibe y escribe "[harness] listo N" en stderr tras la espera del paso.
 /// Con MOO_CAPTURE_PREFIX captura la ventana por dentro en ese momento (HeadlessCapture) y escribe "[harness] capturado N".
@@ -24,7 +25,10 @@ enum ClickHarness {
     static var controlDown: Bool {
         controlHeld || (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.control)
     }
-    private static var flags: NSEvent.ModifierFlags { controlHeld ? .control : shiftHeld ? .shift : [] }
+    private static var optionHeld = false
+    private static var flags: NSEvent.ModifierFlags { controlHeld ? .control : shiftHeld ? .shift : optionHeld ? .option : [] }
+    /// Dónde está ahora una nave de la batalla dirigida, en coordenadas de la ventana (TacticalInput.swift).
+    static var locate: ((String) -> CGPoint?)?
 
     // MARK: - Puntero virtual
     // `NSWindow.sendEvent` no pasa por los NSTrackingArea (mouseEntered/mouseExited los genera el sistema desde el mouse real),
@@ -101,7 +105,7 @@ enum ClickHarness {
         for (i, step) in spec.split(separator: ";").enumerated() {
             let parts = step.split(separator: ":")
             let wait = Double(parts[0]) ?? 1
-            let args = parts[1].split(separator: ",").map(String.init)
+            var args = parts[1].split(separator: ",").map(String.init)
             guard let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }), let cv = w.contentView else { continue }
             w.makeKey()
             let area = w.contentLayoutRect          // sin la barra de título
@@ -114,10 +118,20 @@ enum ClickHarness {
                 let cy = center ? (area.height / k - Moo.design.height) / 2 : 0
                 return NSPoint(x: area.minX + (Double(x)! + cx) * k, y: area.maxY - (Double(y)! + cy) * k)
             }
+            args = args.flatMap { a -> [String] in
+                guard a.hasPrefix("@") else { return [a] }
+                guard let p = locate?(a) else { log("paso \(i + 1): \(a) no está"); return ["0", "0"] }
+                let zero = loc("0", "0"), k = min(area.width / Moo.design.width, area.height / Moo.design.height)
+                return ["\((p.x - zero.x) / k)", "\((zero.y - p.y) / k)"]
+            }
             if args[0] == "m" {
                 // m,shift = simula Shift apretado hasta el próximo m,none (lo lee ClickHarness.shiftDown)
                 shiftHeld = args.count > 1 && args[1] == "shift"
                 controlHeld = args.count > 1 && args[1] == "ctrl"
+                let option = args.count > 1 && args[1] == "alt"
+                if option != optionHeld, let ev = NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: option ? .option : [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                                   windowNumber: w.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 58) { NSApp.postEvent(ev, atStart: false) }
+                optionHeld = option
                 log("paso \(i + 1): modificador \(shiftHeld ? "shift" : controlHeld ? "ctrl" : "ninguno")")
             } else if args[0] == "s" {
                 let p = loc(args[1], args[2])
@@ -236,13 +250,15 @@ enum ClickHarness {
                 }
                 log("paso \(i + 1): teclado \(args.joined(separator: ",")) → \(w.firstResponder.map { String(describing: type(of: $0)) } ?? "nil")")
             } else {
+                let double = args[0] == "w"
+                if double { args.removeFirst() }
                 let p = loc(args[0], args[1])
                 let hit = cv.hitTest(p).map { String(describing: type(of: $0)) } ?? "nil"
                 setPointer(p, in: w)
                 if !fast { try? await Task.sleep(for: .milliseconds(250)) }   // como una persona: el mouse llega, el hover se asienta y recién ahí se aprieta
-                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                for (type, count) in (double ? [1, 2] : [1]).flatMap({ [(NSEvent.EventType.leftMouseDown, $0), (.leftMouseUp, $0)] }) {
                     if let ev = NSEvent.mouseEvent(with: type, location: p, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
-                                                   windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                                                   windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) {
                         w.sendEvent(ev)
                     }
                     try? await Task.sleep(for: .milliseconds(60))

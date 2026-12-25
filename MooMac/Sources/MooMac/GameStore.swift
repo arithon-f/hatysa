@@ -179,6 +179,10 @@ final class GameStore: ObservableObject {
     @Published var hideTopBar = false
     /// Con qué condición abre Path to Victory la próxima vez, y si va directo a la bolsa (aviso de victoria rival).
     var victoryStart: (key: String, exchange: Bool)?
+    /// Batalla dirigida por el jugador, y la pregunta que la antecede (GameStore+Tactico.swift).
+    @Published var tactical: TacticalBattle?
+    @Published var tacticalChoice: TacticalChoice?
+    var tacticalStarting = false
     @Published var modalPopupOpen = false   // un popup modal (renombrar sistema) bloquea la barra superior y sus atajos
     /// Tooltips de la barra superior calculados por el juego (GameStore+Barra.swift).
     @Published var barTips: [String: [BarraLineaDto]] = [:]
@@ -241,6 +245,7 @@ final class GameStore: ObservableObject {
             serverInfo = ping
             AssetCatalog.shared.setModAssetRoots(ping.modFolders ?? [])
             await syncAutosaveConfig()
+            await syncTacticalConfig()
             if autosavePrefsObserver == nil {
                 autosavePrefsObserver = NotificationCenter.default.addObserver(
                     forName: MooPrefs.autosaveConfigChanged,
@@ -263,6 +268,7 @@ final class GameStore: ObservableObject {
                 if let defSave = saves.first(where: { $0.name == wanted || $0.path == wanted }) ?? saves.first {
                     await loadSave(defSave.path)
                     if let s = env["MOO_SCREEN"] { applyDebugScreen(s) }
+                    await openTacticalRecording()
                     // MOO_DEMO_BATALLA=<json de MpBattleDto> (solo pruebas): abre esa batalla
                     if let f = env["MOO_DEMO_BATALLA"], let d = try? Data(contentsOf: URL(fileURLWithPath: f)), let b = try? JSONDecoder().decode(MpBattleDto.self, from: d) {
                         enqueuePostTurn(.battle(b))
@@ -427,6 +433,7 @@ final class GameStore: ObservableObject {
         endGame = nil
         endGameResolved = []
         endGameDeferred = []
+        dropTactical()   // el motor suelta la suya al cargar
         AudioManager.shared.setMusicOverride(nil)   // la música de victoria no pasa a la partida nueva
         // Cinemática o nombre de colonia de la partida anterior: se descartan con sus sonidos y la voz en curso
         if let c = colonizacion {

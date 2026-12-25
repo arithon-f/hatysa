@@ -529,20 +529,34 @@ public sealed partial class GameSession
 
     // --- Ataque ---
 
+    private Fleet CbFlotaQueAtaca(int fleetId)
+    {
+        var fleet = FlRequireFleet(fleetId);
+        if (fleet.owner.ID != RequireLocalCiv().ID) throw new InvalidOperationException("That fleet isn't yours.");
+        if (fleet.automaticPathActive) throw new InvalidOperationException("That fleet can't take orders right now.");
+        return fleet;
+    }
+
+    /// La flota y el blanco de un ataque, si todavía se puede dar la orden.
+    private (Fleet Fleet, CombatTargetDto Target) CbValidarAtaque(int fleetId, List<int> shipIds, string kind, int? targetFleetId)
+    {
+        var fleet = CbFlotaQueAtaca(fleetId);
+        var target = CbTargets(fleetId, shipIds, kind == "antares").Targets.FirstOrDefault(t => t.Kind == kind && (kind != "fleet" || t.TargetFleetId == targetFleetId))
+            ?? throw new InvalidOperationException("That target isn't available any more.");
+        if (!target.Enabled) throw new InvalidOperationException(target.Reason ?? "That target isn't available right now.");
+        if (target.War is { Blocked: true } w) throw new InvalidOperationException(w.Message);
+        return (fleet, target);
+    }
+
     private FleetOrderResult CbAttack(int fleetId, List<int> shipIds, string kind, int? targetFleetId, bool revealAll, string? sequence = null)
     {
         var u = RequireUniverse();
         var server = RequireServer();
         var localCiv = RequireLocalCiv();
-        var fleet = FlRequireFleet(fleetId);
-        if (fleet.owner.ID != localCiv.ID) throw new InvalidOperationException("That fleet isn't yours.");
-        if (fleet.automaticPathActive) throw new InvalidOperationException("That fleet can't take orders right now.");
+        var fleet = CbFlotaQueAtaca(fleetId);
         // La pantalla de asalto manda la secuencia que mostró (GameSession.Asalto.cs)
         var assault = kind == "assault" ? AsSequence(fleetId, sequence ?? "").Item3 : null;
-        var target = assault != null ? null : CbTargets(fleetId, shipIds, kind == "antares").Targets.FirstOrDefault(t => t.Kind == kind && (kind != "fleet" || t.TargetFleetId == targetFleetId))
-            ?? throw new InvalidOperationException("That target isn't available any more.");
-        if (target is { Enabled: false }) throw new InvalidOperationException(target.Reason ?? "That target isn't available right now.");
-        if (target?.War is { Blocked: true } w) throw new InvalidOperationException(w.Message);
+        var target = assault != null ? null : CbValidarAtaque(fleetId, shipIds, kind, targetFleetId).Target;
         var keep = fleet.Ships.Where(s => !s.IsDeleted()).Select(s => s.ID).ToList();
         var planet = fleet.orbiting as Planet;
         bool enRevuelta = planet?.Colony is { IsInRevolt: true } propia && propia.Owner.ID == localCiv.ID;
@@ -567,6 +581,12 @@ public sealed partial class GameSession
         // OnActionAttackAntares solo crea a los defensores; la batalla la lanza el cliente original, sin retirada
         if (kind == "antares")
             CbRunAutoResolve(server, CbAutoResolveAction(fleet.GetFleetGroup(), u.GetAntaranCivilization().GetDefendFleets(), new TacticalProfile(canRetreat: false)));
+        return CbCerrarAtaque(u, localCiv, fleet, keep, kind, planet, revealAll);
+    }
+
+    /// Lo que sigue a la batalla, la haya resuelto el motor o el jugador (GameSession.Tactico.cs).
+    private FleetOrderResult CbCerrarAtaque(Universe u, MajorCivilization localCiv, Fleet fleet, List<int> keep, string kind, Planet? planet, bool revealAll)
+    {
         if (kind == "antares") AntEncolar(u, u.GetAntaranCivilization().IsDefeated() ? AudienceEvent.EventKey.ANTARAN_ANTARAN_DEFEATED : AudienceEvent.EventKey.ANTARAN_PLAYER_DEFEATED);
         u.ProcessMessages();
         DrainNetworkPackets();

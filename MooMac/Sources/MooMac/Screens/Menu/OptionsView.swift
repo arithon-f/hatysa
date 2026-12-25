@@ -122,6 +122,12 @@ struct OptionsView: View {
         choice("Autosaves to keep", "Saved at the end of each turn.", MooPrefs.autosaveValues.map { ($0, $0 == 0 ? "Off" : "\($0)") }, $prefs.autosaveCount)
         toggle("Save at the start of the turn", "Also autosaves before your first order.", $prefs.turnStartCheckpoint)
 
+        if TacticalAssets.available {
+            section("Battles")
+            choice("Space battles", "Command your ships yourself, or always let your captains fight and see the result.", [(false, "Ask each time"), (true, "Auto-resolve")], $prefs.autoResolveBattles)
+                .onChange(of: prefs.autoResolveBattles) { Task { await store.syncTacticalConfig() } }
+        }
+
         section("News and advisor")
         toggle("Advisor voice", "", Binding(get: { !prefs.disableAdvisor }, set: { prefs.disableAdvisor = !$0 }))
 

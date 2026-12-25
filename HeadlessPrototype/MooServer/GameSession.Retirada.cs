@@ -10,7 +10,8 @@ namespace MooServer;
 
 /// Una IA ataca una flota del jugador que puede retirarse (SWFCombatFleet antes del combate, botón RETREAT).
 /// Destination nulo: hay varias salidas y el motor elige una al azar (Fleet.GetRetreatNavNode).
-public sealed record RetreatOfferDto(int Id, MpBattleDto Battle, string Odds, string? Destination, int Turns);
+/// CanRetreat falso: solo se puede dirigir la batalla o dejar que se pelee sola (TacOferta, en GameSession.Tactico.cs).
+public sealed record RetreatOfferDto(int Id, MpBattleDto Battle, string Odds, string? Destination, int Turns, bool CanRetreat = true, bool Defenses = false);
 
 // Pausa de la etapa IA por un ataque a una flota propia. El turno se reanuda con battle_retreat_answer, y la batalla se
 // pelea siempre: retirarse es pelearla con retreatedBattle, y las naves saltan pasados los 50 s de COOLDOWN_RETREAT.
@@ -53,6 +54,7 @@ public sealed partial class GameSession
         FinPartidaNegarOrden(method);
         if (!RetiradaPendiente(u)) throw new InvalidOperationException("No attack is waiting for an answer.");
         if (_retirada!.Value.Dto.Id != id) throw new InvalidOperationException("That attack is no longer pending.");
+        if (retreat && !_retirada.Value.Dto.CanRetreat) throw new InvalidOperationException("That fleet can't retreat.");
         var res = RetiradaResponder(retreat, Program.GetBool(p, "revealAll", false));
         _retiradaUltima = (u, id, retreat, res);
         result = res;
@@ -103,7 +105,7 @@ public sealed partial class GameSession
             RetreatOfferDto? dto = null;
             if (!_retiradaSinPreguntar)
             {
-                try { dto = RetiradaOferta(u, localCiv, req); }
+                try { dto = RetiradaOferta(u, localCiv, req) ?? TacOferta(u, localCiv, req); }
                 catch (Exception ex) { Console.Error.WriteLine($"[retirada] no se pudo ofrecer: {ex.Message}; se pelea"); }
             }
             if (dto == null)
@@ -172,9 +174,14 @@ public sealed partial class GameSession
             destino = FlKnownName(destinos[0], civ);
             turnos = flotas.Max(f => FlPreviewRoute(f.ID, destinos[0].ID, new List<int>()).Turns);
         }
+        return RetiradaDto(u, civ, req, atk, def, destino, turnos, canRetreat: true);
+    }
+
+    private RetreatOfferDto RetiradaDto(Universe u, MajorCivilization civ, ActionFleetAttackRequest req, Fleet atk, Fleet? def, string? destino, int turnos, bool canRetreat, bool defenses = false)
+    {
         var msg = u.GenerateCombatMessage(atk, def, isPreCombat: true, req.AILockID, req.tacticalProfile);
         var battle = MpBuildBattle(u, civ, msg, involved: true);
-        return new RetreatOfferDto(_retiradaNextId++, battle, RetiradaTextoProbabilidad(battle.VictoryChances), destino, turnos);
+        return new RetreatOfferDto(_retiradaNextId++, battle, RetiradaTextoProbabilidad(battle.VictoryChances), destino, turnos, canRetreat, defenses);
     }
 
     /// Fleet.GetRetreatNavNode sin sortear: los nodos entre los que el motor elegirá.

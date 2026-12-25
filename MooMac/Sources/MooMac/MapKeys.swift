@@ -22,7 +22,7 @@ import SwiftUI
 
     /// true = la tecla era del mapa y ya se usó.
     static func handle(_ e: NSEvent) -> Bool {
-        guard let store, let camera else { return false }
+        guard let store, let camera, store.tactical == nil else { return false }   // la batalla tiene sus teclas (TacticalInput.swift)
         if e.type != .keyDown { if KeyHelpState.shared.visible { KeyHelpState.shared.visible = false }; return false }
         // Escribiendo en un campo, o con otra ventana delante, la tecla no es del mapa
         guard !(e.window?.firstResponder is NSText), store.snapshot != nil else { return false }

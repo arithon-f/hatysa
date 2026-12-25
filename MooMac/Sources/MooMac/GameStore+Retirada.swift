@@ -11,6 +11,10 @@ struct RetreatOfferDto: Codable, Identifiable {
     /// nil: hay varias salidas y el juego elige una al azar.
     let destination: String?
     let turns: Int
+    /// false: ataque a una colonia con defensas, del que no hay retirada (solo si se ofrece dirigirlo).
+    let canRetreat: Bool?
+    /// La colonia atacada tiene defensas en órbita.
+    let defenses: Bool?
 }
 
 @MainActor private var retreatAnswerInFlight = false
@@ -25,14 +29,19 @@ extension GameStore {
         do {
             let res: EndTurnResult = try await client.call("battle_retreat_answer", params: ["id": offer.id, "retreat": retreat, "revealAll": revealAll])
             guard session == sessionGeneration else { return }
-            await applyAiDiplomacyTurn(res)
-            postTurnQueue.removeAll { $0.id == PostTurnItem.retreat(offer).id }
-            announceBattle(res.battles ?? [])
-            await revisarColonizaciones()
+            await applyRetreatAnswer(offer, res)
         } catch {
             guard session == sessionGeneration else { return }
             errorMessage = error.localizedDescription
             if turnDidNotFinish(error) { postTurnQueue.removeAll { $0.id == PostTurnItem.retreat(offer).id } }
         }
+    }
+
+    /// El resto del turno tras la batalla, automática o dirigida.
+    func applyRetreatAnswer(_ offer: RetreatOfferDto, _ res: EndTurnResult) async {
+        await applyAiDiplomacyTurn(res)
+        postTurnQueue.removeAll { $0.id == PostTurnItem.retreat(offer).id }
+        announceBattle(res.battles ?? [])
+        await revisarColonizaciones()
     }
 }

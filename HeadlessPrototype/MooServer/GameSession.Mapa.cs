@@ -584,8 +584,9 @@ public sealed partial class GameSession
             try
             {
                 var b = MpBuildBattle(u, civ, m, involved);
+                var propio = (MpBattleDto x) => m.attacker.civilizationID == civ.ID ? x.Attacker : x.Defender;
                 // Retirada cumplida: el jugador la pidió, perdió el lugar y le quedaron naves
-                list.Add(b with { Retreated = _combatesRetirados.Contains(m) && !b.PlayerWon && b.Defender.ShipsLost < b.Defender.ShipCount });
+                list.Add(b with { Retreated = _combatesRetirados.Contains(m) && !b.PlayerWon && propio(b).ShipsLost < propio(b).ShipCount });
             }
             catch (Exception ex) { Console.Error.WriteLine($"[MooServer] battle report failed: {ex.Message}"); }
         }

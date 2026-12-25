@@ -139,7 +139,7 @@ During a normal run, stdout carries progress updates (with `overall` weighted by
 
 ### Step names, error codes, and signals
 
-Step names emitted in progress lines and `stale` are `unpack` (only when extracting a `.pkg`), `mirror`, `patched`, `news`, `characters`, `council`, `resources`, `voices`, `sounds`, `advisor_voices`, `advisors`, `colonization`, `victory`, `structures`, `planets`, `system`, `assault`, `interface`, `fonts`, and `mods`. Whenever you change what a script or `UnityPatcher` produces, bump that step's `version` in `PASOS` or `PATCHED` so existing installations redo only that step.
+Step names emitted in progress lines and `stale` are `unpack` (only when extracting a `.pkg`), `mirror`, `patched`, `news`, `characters`, `council`, `resources`, `voices`, `sounds`, `advisor_voices`, `advisors`, `colonization`, `victory`, `battles`, `structures`, `planets`, `system`, `assault`, `interface`, `fonts`, and `mods`. Whenever you change what a script or `UnityPatcher` produces, bump that step's `version` in `PASOS` or `PATCHED` so existing installations redo only that step.
 
 Error codes are `game_not_found`, `game_unsupported`, `ucp_missing`, `ucp_unsupported`, `no_space`, and `failed`.
 

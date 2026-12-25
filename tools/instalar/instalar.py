@@ -84,6 +84,10 @@ PASOS = {
     "victory": Paso(1, UNITY, ["victoria", "audio/victory"],
                     [(["extraer_victoria.py", "escenas"], 42), (["extraer_victoria.py", "--voces", "--force"], 2),
                      *((["extraer_victoria.py", "lideres", *RAZAS[i::3]], len(RAZAS[i::3])) for i in range(3))], 60, 115),
+    # naves-extra (naves de un mod) vive en la misma carpeta: por eso las salidas van una por una
+    "battles": Paso(1, UNITY + LINKS + ["Data/StreamingAssets/Tactical/*.swf"],
+                    ["tactico/naves", "tactico/fx.json", "tactico/fx", "tactico/escena", "tactico/hud", "tactico/audio"],
+                    [(["extraer_tactico_naves.py"], 331), (["extraer_tactico_fx.py"], 7)], 90, 325, antes=("resources",)),
     "structures": Paso(1, UNITY, ["assets/objetos_mapa"], [(["extraer_estructuras.py"], 1)], 25, 3),
     "planets": Paso(1, UNITY, ["assets/planets", "assets/stars", "assets/nebula", "assets/planet_globes",
                                "assets/manifest.json"], [(["extract_assets.py"], 1)], 12, 20),

@@ -113,7 +113,7 @@ extension GameStore {
 
     /// true si hay partida cargada y se puede guardar (fuera de pausas de turno como Consejo o audiencia de la IA y del fin de partida pendiente).
     var canOpenSaveGame: Bool {
-        snapshot != nil && !turnoEnPausa && !isBusy && !isBooting && loadingOverlay == nil && endGame == nil   // con el fin pendiente el servidor no guarda
+        snapshot != nil && tactical == nil && !turnoEnPausa && !isBusy && !isBooting && loadingOverlay == nil && endGame == nil   // con el fin pendiente el servidor no guarda
     }
 
     // MARK: Permisos de navegación (⌘O, ⌘S, ⌘T y los botones de los menús pasan por aquí)
@@ -143,13 +143,13 @@ extension GameStore {
     var canOpenTechTree: Bool {
         // Investigación o el buscador taparían el popup, el aviso o la audiencia, y sus órdenes fallan
         snapshot != nil && menuRoute == nil && navegacionLibre && endGame == nil
-            && !modalPopupOpen && postTurnQueue.isEmpty && combat.audience == nil
+            && !modalPopupOpen && postTurnQueue.isEmpty && combat.audience == nil && tactical == nil
     }
 
     /// El mapa (Metal y globos de planetas) queda tapado por completo: arranque o menú opaco (principal, Cargar, partida nueva).
     /// Guardar y Pausa dejan ver el mapa detrás, así que ahí sigue dibujándose.
     var mapaTapado: Bool {
-        isBooting || (menuRoute.map { !$0.overlaysGame } ?? false)
+        isBooting || tactical != nil || (menuRoute.map { !$0.overlaysGame } ?? false)
     }
 
     /// Tapado también por una pantalla del turno a ventana completa (Consejo, GNN, audiencia, batalla, asalto) o la cinemática del fin:

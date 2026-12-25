@@ -199,11 +199,12 @@ extension GameStore {
 
     /// Hay una ventana de órdenes de flota abierta (CombatOverlay las dibuja y lo refleja en `modalPopupOpen`).
     var fleetPopupOpen: Bool {
-        fleetOrderPopup != nil || combat.targets != nil || combat.confirm != nil || combat.blockedTravel != nil
+        fleetOrderPopup != nil || combat.targets != nil || combat.confirm != nil || combat.blockedTravel != nil || tacticalChoice != nil
     }
 
     func closeFleetPopups() {
         fleetOrderPopup = nil
+        tacticalChoice = nil
         combat.targets = nil; combat.confirm = nil; combat.blockedTravel = nil
     }
 
@@ -250,50 +251,56 @@ extension GameStore {
         do {
             let res: FleetOrderResult = try await client.call(method, params: params)
             guard session == sessionGeneration else { return }
-            snapshot = res.snapshot
-            if let blocked = res.blockedDialog {
-                showBlockedTravelDialog(blocked)
-                return
-            }
-            if let sound { AudioManager.shared.play(sound) }
-            if let confirm = res.confirm, let fid = selectedFleetId {
-                fleetOrderPopup = .colonize(confirm, fleetId: fid, shipIds: fleetShipSelection)
-                return
-            }
-            if let war = res.war, let civ = res.warCivId, let fid = selectedFleetId {
-                combat.confirm = CombatOrder(fleetId: fid, shipIds: fleetShipSelection, targetCivId: civ, kind: params["action"] as? String ?? "blockade", war: war)
-                return
-            }
-            if let msg = res.message { if method == "combat_attack", params["kind"] as? String != "destroy" { errorMessage = msg } else { statusBanner = msg } }
-            if let combats = res.combats, !combats.isEmpty { lastCombats = combats }
-            if let battles = res.battles, !battles.isEmpty { receiveBattles(battles, turn: snapshot?.turn ?? 0, replace: false) }
-            // Antares: el informe se ve siempre, y al cerrarlo sale la pantalla de victoria
-            if params["kind"] as? String == "antares", let b = res.battles?.last { openByHand(.battle(b)) }
-            if method == "combat_attack" { await showAntaranAudiences() }   // GameStore+Eventos.swift
-            guard session == sessionGeneration else { return }
-            if let end = res.endGame {   // el servidor ya no atiende el panel de la flota
-                receiveEndGame(end, destroyed: nil)
-                selectedFleetId = nil
-                fleetControl = nil
-                return
-            }
-            // Si mientras tanto el jugador eligió otra flota, se respeta su elección (#16)
-            if follow, selectedFleetId == fleetBefore {
-                fleetShipSelection = []
-                selectedFleetId = res.fleetId ?? res.snapshot.fleets.first { $0.id == keepFleet }?.id   // la flota pudo morir en la batalla
-            }
-            fleetExtraIds.removeAll { id in id == selectedFleetId || !res.snapshot.fleets.contains { $0.id == id } }
-            if selectedFleetId == nil { fleetControl = nil } else { await refreshFleetControl() }
-            if let sid = selectedStarId {
-                selectedStarDetail = try? await client.call("get_star_detail", params: ["starId": sid, "revealAll": revealAll])
-            }
-            await MapAnomalies.shared.reload(self)
-            await MapBlockers.shared.reload(self)
-            await revisarColonizaciones()   // COLONIZE: cinemática y nombre (GameStore+Colonizar.swift)
+            await applyFleetOrder(res, method: method, params: params, fleetBefore: fleetBefore, keepFleet: keepFleet, follow: follow, sound: sound)
         } catch {
             errorMessage = error.localizedDescription
             await refreshFleetControl()
         }
+    }
+
+    /// Lo que sigue a una orden cumplida. También cierra las batallas dirigidas (GameStore+Tactico.swift).
+    func applyFleetOrder(_ res: FleetOrderResult, method: String, params: [String: Any], fleetBefore: Int?, keepFleet: Int? = nil, follow: Bool = true, sound: String? = nil) async {
+        let session = sessionGeneration
+        snapshot = res.snapshot
+        if let blocked = res.blockedDialog {
+            showBlockedTravelDialog(blocked)
+            return
+        }
+        if let sound { AudioManager.shared.play(sound) }
+        if let confirm = res.confirm, let fid = selectedFleetId {
+            fleetOrderPopup = .colonize(confirm, fleetId: fid, shipIds: fleetShipSelection)
+            return
+        }
+        if let war = res.war, let civ = res.warCivId, let fid = selectedFleetId {
+            combat.confirm = CombatOrder(fleetId: fid, shipIds: fleetShipSelection, targetCivId: civ, kind: params["action"] as? String ?? "blockade", war: war)
+            return
+        }
+        if let msg = res.message { if method == "combat_attack", params["kind"] as? String != "destroy" { errorMessage = msg } else { statusBanner = msg } }
+        if let combats = res.combats, !combats.isEmpty { lastCombats = combats }
+        if let battles = res.battles, !battles.isEmpty { receiveBattles(battles, turn: snapshot?.turn ?? 0, replace: false) }
+        // Antares: el informe se ve siempre, y al cerrarlo sale la pantalla de victoria
+        if params["kind"] as? String == "antares", let b = res.battles?.last { openByHand(.battle(b)) }
+        if method == "combat_attack" { await showAntaranAudiences() }   // GameStore+Eventos.swift
+        guard session == sessionGeneration else { return }
+        if let end = res.endGame {   // el servidor ya no atiende el panel de la flota
+            receiveEndGame(end, destroyed: nil)
+            selectedFleetId = nil
+            fleetControl = nil
+            return
+        }
+        // Si mientras tanto el jugador eligió otra flota, se respeta su elección (#16)
+        if follow, selectedFleetId == fleetBefore {
+            fleetShipSelection = []
+            selectedFleetId = res.fleetId ?? res.snapshot.fleets.first { $0.id == keepFleet }?.id   // la flota pudo morir en la batalla
+        }
+        fleetExtraIds.removeAll { id in id == selectedFleetId || !res.snapshot.fleets.contains { $0.id == id } }
+        if selectedFleetId == nil { fleetControl = nil } else { await refreshFleetControl() }
+        if let sid = selectedStarId {
+            selectedStarDetail = try? await client.call("get_star_detail", params: ["starId": sid, "revealAll": revealAll])
+        }
+        await MapAnomalies.shared.reload(self)
+        await MapBlockers.shared.reload(self)
+        await revisarColonizaciones()   // COLONIZE: cinemática y nombre (GameStore+Colonizar.swift)
     }
 
     // MARK: Órdenes con ventana (GameSession.Ordenes.cs)

@@ -4,13 +4,40 @@ Hatysa runs the rules and simulation from your copy of *Master of Orion* (2016) 
 
 ## What differs from the original game
 
-Three big parts of the original game are not here. There is no manual tactical combat, so every battle resolves automatically using the game's tactical auto-resolve simulation (you still get battle reports, the option to fight or retreat when an enemy attacks a fleet that can escape, and post-battle assault choices over colonies). There is no multiplayer. And the interface is in English only, even if the original game's `config.cfg` is set to another language.
+Two parts of the original game are not here. There is no multiplayer. And the interface is in English only, even if the original game's `config.cfg` is set to another language.
 
 On the other side, Hatysa adds a handful of quality-of-life improvements while keeping the core rules intact. By default, the look stays close to the original, but Display options let you switch map colony labels to Plates and switch the rest of the interface to Plates or Glass. Colony production queues hold up to 10 items instead of the original engine's 5, with items 6 through 10 waiting in Hatysa and sliding into the engine as slots open. In Research, clicking a technology researches it right away, while Shift-clicking adds another goal to a multi-step research plan that you can reorder or trim.
 
 On the galaxy map, pressing `⌘F` opens a search palette that jumps to stars, colonies, planets, fleets, races, and technologies. You can mark a colony as your rally point with `⌃`-click on the map (or with the rally button on the colony screen) and send any selected fleet there with `⌃Y`. Under Options, you can tune how each kind of turn event interrupts you and keep up to 5 rotating autosaves plus a start-of-turn checkpoint.
 
 Hatysa also patches a few bugs in the original game's libraries and mod data as it runs. Leader bonuses against Antarans and monsters now apply; a typo in the original kept them from working. A random event that a mod defines incompletely can no longer stall a turn. With the 5X mod, the Hyperspace Flux event works and Advanced Resource Extraction is connected to the rest of the tech tree.
+
+## Battles
+
+When one of your fleets attacks, or an enemy attacks you, choose Take command to fight the battle yourself or Auto-resolve to see only the result. If your fleet can escape an attack, you can also retreat. To skip the question, set Space battles to Auto-resolve in the Gameplay options. Battles where one side has no armed ships always resolve automatically.
+
+The battle starts paused, so you can give your first orders before anything moves. The rules, damage and enemy AI are the game's own.
+
+Auto-battle starts turned on: your captains choose targets, moves and formations for every ship you haven't given an order to. Your orders always come first. Turn it off to give every order yourself. To leave a battle early, open its menu and choose Let the captains finish, or order a retreat once it becomes available.
+
+You can't save during a battle. If you quit in the middle of one, you go back to your last save. You also can't place your ships before a battle starts: the game chooses their positions.
+
+| Key | Action |
+|---|---|
+| `Space` | Start, pause or resume |
+| `,` and `.` | Slower and faster |
+| `J` | Turn Auto-battle on or off |
+| `1` to `9` | Select a group (`⌘` plus the number stores the selection as a group) |
+| `Tab` | Select the next squadron |
+| `⌘A` | Select every ship |
+| `X`, `Z`, `H`, `N` | Move, attack, hold position, cease fire |
+| `O` | Retreat |
+| `Q` `W` `E` `R` `T` `Y` | Use a special |
+| `A` `S` `D` `F` `G` | Circle, square, wedge, line and automatic formation |
+| `V` | Center the view |
+| `C` | View from above |
+| `B` | Change which ships show health bars |
+| `Esc` | Step back, or open the game menu |
 
 ## Options
 
@@ -44,6 +71,7 @@ Open Options from the main menu, from the pause menu (`Esc`), or at any time dur
 | Option | Default | What it does |
 |---|---|---|
 | Auto-turn | Off | Ends turns automatically until something needs your attention, such as a mandatory decision, an idle fleet, a battle, or a turn popup. You can also toggle it with the dot next to the turn number on the map, and press `Space` while it runs to stop it. |
+| Space battles | Ask each time | Asks before each battle whether you want to command it, or always resolves it automatically. |
 | Autosaves to keep | 3 | Off, 1, 3, or 5. Written at the end of each turn. |
 | Save at the start of the turn | Off | Writes an extra checkpoint (`autosave_turnstart.save`) right before your first order of each turn. |
 | Advisor voice | On | Enables or disables spoken advisor lines. |

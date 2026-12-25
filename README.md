@@ -37,7 +37,7 @@ Hatysa is not notarized by Apple, so macOS blocks a downloaded copy the first ti
 
 ## What is different from the original
 
-- Battles are resolved automatically. There is no manual tactical combat.
+- You can command your battles or let them resolve automatically, but you can't place your ships before one starts.
 - There is no multiplayer.
 - The interface is in English only.
 - There are a series of options to modernize the UI of the game, that are off by default.

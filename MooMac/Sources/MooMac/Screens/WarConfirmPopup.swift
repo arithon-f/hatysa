@@ -27,6 +27,8 @@ struct CombatOverlay: View {
                                    fleetShips: store.fleetControl?.ships.count ?? 0,
                                    onAttack: { store.chooseCombatTarget($0, fleetId: targets.fleetId) },
                                    onClose: { store.combat.targets = nil })
+            } else if let choice = store.tacticalChoice {
+                TacticalChoicePanel(store: store, choice: choice)
             } else if let popup = store.fleetOrderPopup {
                 FleetOrderPopupView(store: store, popup: popup)
             }

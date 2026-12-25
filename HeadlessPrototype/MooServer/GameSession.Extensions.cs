@@ -40,6 +40,7 @@ public sealed partial class GameSession
     private partial bool TryDispatchRetirada(string method, JsonElement? p, out object? result);
     private partial bool TryDispatchAntaranos(string method, JsonElement? p, out object? result);
     private partial bool TryDispatchHallazgos(string method, JsonElement? p, out object? result);
+    private partial bool TryDispatchTactico(string method, JsonElement? p, out object? result);
 
     public bool TryDispatchExtension(string method, JsonElement? p, out object? result)
     {
@@ -76,6 +77,7 @@ public sealed partial class GameSession
         if (TryDispatchRetirada(method, p, out result)) return true;   // battle_retreat_answer (GameSession.Retirada.cs)
         if (TryDispatchAntaranos(method, p, out result)) return true;   // antaran_audiences (GameSession.Antaranos.cs)
         if (TryDispatchHallazgos(method, p, out result)) return true;   // discoveries_pending (GameSession.Hallazgos.cs)
+        if (TryDispatchTactico(method, p, out result)) return true;   // tactical_* (GameSession.Tactico.cs)
         result = null;
         return false;
     }

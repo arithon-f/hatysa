@@ -53,6 +53,7 @@ enum MooPrefs {
         static let keepZoomOnFocus = "MooKeepZoomOnFocus"
         static let autosaveCount = "MooAutosaveCount"
         static let turnStartCheckpoint = "MooTurnStartCheckpoint"
+        static let autoResolveBattles = "MooAutoResolveBattles"
     }
 
     enum Default {
@@ -104,6 +105,8 @@ enum MooPrefs {
     static var keepZoomOnFocus: Bool { bool(Key.keepZoomOnFocus, false) }
     static var autosaveCount: Int { int(Key.autosaveCount, Default.autosaveCount, autosaveValues) }
     static var turnStartCheckpoint: Bool { bool(Key.turnStartCheckpoint, false) }
+    /// No preguntar antes de una batalla: siempre la resuelven los capitanes.
+    static var autoResolveBattles: Bool { bool(Key.autoResolveBattles, false) }
 
     /// AA de SceneKit en uso: en pantalla completa (nativa o sin bordes) se limita a 2× (4× costaba ~200 MB de búfer en Retina).
     static var effectiveAntiAliasing: Int {
@@ -167,6 +170,7 @@ final class GamePrefs: ObservableObject {
     @Published var turnStartCheckpoint: Bool {
         didSet { save(turnStartCheckpoint, MooPrefs.Key.turnStartCheckpoint); postAutosave() }
     }
+    @Published var autoResolveBattles: Bool { didSet { save(autoResolveBattles, MooPrefs.Key.autoResolveBattles) } }
 
     private init() {
         displayMode = MooPrefs.displayMode
@@ -187,6 +191,7 @@ final class GamePrefs: ObservableObject {
         keepZoomOnFocus = MooPrefs.keepZoomOnFocus
         autosaveCount = MooPrefs.autosaveCount
         turnStartCheckpoint = MooPrefs.turnStartCheckpoint
+        autoResolveBattles = MooPrefs.autoResolveBattles
     }
 
     private func postAutosave() {
@@ -216,6 +221,7 @@ final class GamePrefs: ObservableObject {
         keepZoomOnFocus = false
         autosaveCount = MooPrefs.Default.autosaveCount
         turnStartCheckpoint = false
+        autoResolveBattles = false
     }
 }
 

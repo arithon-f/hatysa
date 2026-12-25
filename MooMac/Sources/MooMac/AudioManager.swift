@@ -18,7 +18,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, ObservableObject {
     /// Ganancia de cada clave (0…1) según su grupo del mezclador del juego; «clave:raza» en los que cambian con el parámetro.
     /// El clic general queda en 1 y nada lo supera: lo que en el original suena más bajo que él, aquí también.
     private var gains: [String: Float] = [:]
-    private static let clickGain: Float = -11.81   // SFX/UI/GenClick
+    nonisolated private static let clickGain: Float = -11.81   // SFX/UI/GenClick
     /// Ganancia con que suena cada reproductor de `pool` (dos claves pueden compartir clip).
     private var playerGain: [ObjectIdentifier: Float] = [:]
 
@@ -88,6 +88,10 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, ObservableObject {
     private var musicGain: Float { muted ? 0 : master * music }
     private var sfxGain: Float { muted ? 0 : master * sfx }
     private var voiceGain: Float { muted ? 0 : master * voice }
+    /// Para el sonido de la batalla táctica, que lleva sus propias voces: volumen de los efectos ahora (0 = callado) y ganancia de una clave.
+    var effectsLevel: Float { disabled ? 0 : sfxGain }
+    var isDisabled: Bool { disabled }
+    nonisolated static func gain(_ decibels: Float) -> Float { pow(10, min(0, decibels - clickGain) / 20) }
 
     // Canal de música (uno a la vez, con fundido) y ambiente de audiencia
     private var musicKey: String?

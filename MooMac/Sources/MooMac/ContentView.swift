@@ -44,6 +44,7 @@ struct ContentView: View {
                 VictoryChanceOverlay(store: store, camera: camera)
                 }
                 .glassCovered(store.screen != .galaxy)
+                .opacity(store.tactical == nil ? 1 : 0)
 
                 // Sin bordes, la barra superior sigue hasta el borde de la pantalla: tapa el mapa y sus planetas, no las pantallas
                 if !MooStyle.glass { Moo.panel.frame(height: topInset).offset(y: -topInset).allowsHitTesting(false) }
@@ -125,7 +126,7 @@ struct ContentView: View {
                 // (la colonización espera a que se vacíe la cola post-turno: mientras tanto esas pantallas siguen activas)
                 .disabled(store.menuRoute != nil || store.loadingOverlay != nil
                           || (store.colonizacion != nil && store.postTurnQueue.isEmpty) || picker.active != nil
-                          || cinema.pending(store) != nil)
+                          || cinema.pending(store) != nil || store.tactical != nil)
                 // En «Glass» el planeta de la colonia llega hasta arriba: la franja va también sobre las pantallas
                 if MooStyle.glass { Color(hex: "#0B1424").frame(height: topInset).offset(y: -topInset).allowsHitTesting(false) }
             }
@@ -134,6 +135,13 @@ struct ContentView: View {
             ColonizationOverlay(store: store)
                 .disabled(store.menuRoute != nil || store.loadingOverlay != nil)
                 .padding(.top, -topInset)
+            // Batalla dirigida por el jugador (Screens/Tactical/TacticalScreen.swift): a ventana completa, bajo los menús
+            if let battle = store.tactical {
+                TacticalScreen(store: store, battle: battle, topInset: display.menuBarInset).id(ObjectIdentifier(battle))
+                    .disabled(store.menuRoute != nil || store.loadingOverlay != nil)
+                    .padding(.top, -topInset)
+                    .mooTransition(MooAnim.fadeTransition())
+            }
             // Cinemática de victoria, antes de la pantalla del fin (Screens/VictoryCinematicView.swift)
             VictoryCinematicOverlay(store: store)
                 .disabled(store.loadingOverlay != nil)

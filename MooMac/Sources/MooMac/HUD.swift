@@ -499,7 +499,7 @@ struct MooTurnPanel: View {
 }
 
 /// Bloque con el borde izquierdo en diagonal; con el estilo «Plates», de extremos curvos.
-private struct NextTurnShape: Shape {
+struct NextTurnShape: Shape {
     func path(in r: CGRect) -> Path {
         if MooStyle.on { return Path(roundedRect: r, cornerRadius: r.height / 2, style: .circular) }
         return Path { p in

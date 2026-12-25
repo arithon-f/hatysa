@@ -54,7 +54,9 @@ public sealed partial class GameSession
         "topbar_tooltips", "autoturn_check",   // lecturas de la barra superior y del turno automático (GameSession.Barra.cs)
         "audience_voice",   // voz de la frase ya dicha (GameSession.Voces.cs): la audiencia de la IA la pide durante la pausa
         "assault_open",   // qué ofrecer tras una batalla ganada (GameSession.Asalto.cs); la orden espera a que siga el turno
+        "tactical_config", "tactical_check", "tactical_start", "tactical_auto", "tactical_finish",   // dirigir el ataque que tiene el turno en pausa, o repetir su cierre (GameSession.Tactico.cs)
         "discoveries_pending",   // pantallas por abrir (GameSession.Hallazgos.cs): solo vacía una lista de la interfaz
+        "autosave_config", "hall_of_fame", "credits_data",   // opciones y menú principal: no tocan el universo activo
         "mods_list", "mods_apply"   // gestión de mods (GameSession.Mods.cs): no tocan el universo activo
     };
 
@@ -62,7 +64,8 @@ public sealed partial class GameSession
     public void ExigirTurnoAbierto(string method)
     {
         FinPartidaExigir(method);   // con el popup de victoria o derrota abierto no se dan órdenes (GameSession.FinPartida.cs)
-        if (_server == null || _universe == null || _metodosEnPausa.Contains(method)) return;
+        TacticoExigir(method);   // con una batalla abierta, solo lecturas y tactical_* (GameSession.Tactico.cs)
+        if (_server == null || _universe == null || TacticoEnCurso || _metodosEnPausa.Contains(method)) return;
         if (_server.GetState() != ServerState.PlayersStage)
         {
             if (!ConsejoPendiente(_universe, _server) && !DiploIAPendiente(_universe) && !RetiradaPendiente(_universe))

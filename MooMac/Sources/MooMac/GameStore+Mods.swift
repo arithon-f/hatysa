@@ -120,6 +120,7 @@ extension GameStore {
             serverInfo = ping
             AssetCatalog.shared.setModAssetRoots(ping.modFolders ?? [])
             await syncAutosaveConfig()
+            await syncTacticalConfig()
 
             if snapshot != nil {
                 resetSessionState()

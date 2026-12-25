@@ -57,7 +57,7 @@ extension GameStore {
     /// Hay una ventana encima del mapa o el mapa no está: ni el bloque NEXT TURN ni Return terminan el turno.
     var turnBlocked: Bool {
         snapshot == nil || screen != .galaxy || menuRoute != nil || loadingOverlay != nil || !postTurnQueue.isEmpty
-            || modalPopupOpen || fleetOrderPopup != nil || endGame != nil || colonizacion != nil
+            || tactical != nil || tacticalChoice != nil || modalPopupOpen || fleetOrderPopup != nil || endGame != nil || colonizacion != nil
             || combat.targets != nil || combat.confirm != nil || combat.audience != nil || combat.blockedTravel != nil
             || GalaxySearchState.shared.isOpen || NewGamePickerCoordinator.shared.active != nil
     }
