@@ -149,6 +149,9 @@ struct MooMacApp: App {
         .windowStyle(.titleBar)
         .defaultSize(width: 1440, height: 900)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { Task { await UpdateCheck.shared.checkFromMenu() } }
+            }
             CommandGroup(replacing: .newItem) {
                 Button("Load Game…") {
                     store.openLoadGame()

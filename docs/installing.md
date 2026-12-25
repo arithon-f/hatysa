@@ -81,6 +81,8 @@ Your display, sound, gameplay, and event options are stored in standard macOS pr
 
 ## Updating Hatysa
 
+From version 0.2.1, Hatysa asks GitHub for the latest version each time it opens. If there is a newer one, a button at the top right of the main menu opens its download page. You can also choose **Hatysa ▸ Check for Updates…** in the menu bar at any time, or turn the automatic check off under Options ▸ Gameplay. Hatysa does not download or install anything by itself. The check is an ordinary web request, so GitHub sees your IP address, but it includes nothing about your games.
+
 To update to a newer release, download the new zip from Releases, unzip it, and replace `Hatysa.app` in your `Applications` folder. Because Hatysa is not notarized by Apple, macOS may block the updated app the first time you open it; allow it in **System Settings ▸ Privacy & Security ▸ Open Anyway** just like before.
 
 When the updated app launches, it checks `install.json` automatically. If nothing in the asset format or library patcher changed, it opens straight to the main menu. If a step changed, Hatysa opens an "Update the game data" window and rebuilds only the steps that need updating. Your saves, mods, custom races, and preferences are left alone, and you will not be asked for the UCP download again.

@@ -883,6 +883,8 @@ fileprivate final class CharacterBuilt {
     var reduceAnimations = false
     var roomNodes = 0
     var fovLens: (node: SCNNode, factor: Double)?
+    /// Escala en el mundo que la cámara tenía al armar la escena; `pose` la mantiene en todos los clips.
+    var cameraScale: Float?
     /// FOVToCamera: pone la sala y las luces de la presentación (true) o las normales (false).
     var showIntro: ((Bool) -> Void)?
     fileprivate let model: CharacterModel
@@ -952,7 +954,20 @@ fileprivate final class CharacterBuilt {
         }
         let pose = CharacterPose(tracks: pistas, frames: clip.frames, duration: clip.duration, loop: loop, start: start)
         pose.apply(at: CACurrentMediaTime())
+        // Unity ignora la escala de la cámara y SceneKit mide con ella los planos de recorte y la niebla, fijados al armar.
+        // Un clip que la cambia (Psilon al aceptar un trato: ×45) dejaría fuera al líder y a la sala.
+        if let k = cameraScale {
+            let now = camera.worldScale
+            if now > 1e-4, abs(now / k - 1) > 1e-3 { camera.simdScale *= k / now }
+        }
         return pose
+    }
+}
+
+private extension SCNNode {
+    var worldScale: Float {
+        let x = simdWorldTransform.columns.0
+        return simd_length(SIMD3(x.x, x.y, x.z))
     }
 }
 
@@ -1336,8 +1351,8 @@ private enum CharacterSceneBuilder {
         // En varios prefabs Shot_CAM_CTRL tiene escala (Alkari: 11.56). Unity la ignora para los planos de recorte;
         // SceneKit los mide en el espacio local de la cámara, así que se dividen por esa escala (con la pose del idle puesta).
         _ = built.pose(tone: "friendly")
-        let w = nodes[cam.node].simdWorldTransform.columns.0
-        let k = Double(max(simd_length(SIMD3(w.x, w.y, w.z)), 0.0001))
+        let scale = max(nodes[cam.node].worldScale, 0.0001), k = Double(scale)
+        built.cameraScale = scale
         camera.zNear = cam.near / k
         camera.zFar = cam.far / k
         // Lo que cuelga de la cabeza es parte del líder (el ojo ciego de Bulrathi): va también sin la sala

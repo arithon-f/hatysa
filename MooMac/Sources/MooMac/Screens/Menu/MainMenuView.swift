@@ -5,6 +5,7 @@ import SwiftUI
 
 struct MainMenuView: View {
     @ObservedObject var store: GameStore
+    @ObservedObject private var updates = UpdateCheck.shared
     /// 0 = CONTINUE; las órdenes de la lista siguen desde 1.
     @State private var cursor = 0
     /// Las órdenes entran una tras otra cuando el motor está listo; mientras tanto solo se ve el título.
@@ -62,7 +63,13 @@ struct MainMenuView: View {
                 .padding(.leading, 76).padding(.bottom, 22)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
 
-            Text(versionLabel).font(Moo.body(11)).foregroundStyle(Moo.textSoft)
+            VStack(alignment: .trailing, spacing: 10) {
+                Text(versionLabel).font(Moo.body(11)).foregroundStyle(Moo.textSoft)
+                if let v = updates.newVersion {
+                    MooButton("Hatysa \(v) is available", .primary, size: .small) { UpdateCheck.openPage() }
+                        .help("Opens the download page on GitHub.")
+                }
+            }
                 .padding(.top, 12).padding(.trailing, 16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
 
@@ -78,6 +85,7 @@ struct MainMenuView: View {
         .menuKey(.return) { run(max(latest == nil ? 1 : 0, cursor)) }
         .onChange(of: store.isBooting, initial: true) { _, booting in if !booting { shown = true } }
         .task { if !store.isBooting, store.bootError == nil { await store.refreshSaves() } }
+        .task { await updates.checkOnLaunch() }
     }
 
     private func run(_ i: Int) {

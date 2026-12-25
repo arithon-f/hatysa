@@ -84,6 +84,7 @@ Open Options from the main menu, from the pause menu (`Esc`), or at any time dur
 | Camera speed | 1.00× | Adjusts how fast the camera flies to a system, fleet, or notice, from 0.50× to 2.50×. |
 | Move the map from the screen edges | On | Enables edge panning in Fullscreen and Borderless modes. |
 | Keep the zoom level | Off | Keeps your current zoom when the map moves to a system, fleet, or notice. |
+| Check for new versions | On | Asks GitHub for the latest version each time Hatysa opens. If there is a newer one, a button in the main menu opens its download page. |
 
 ### Events
 

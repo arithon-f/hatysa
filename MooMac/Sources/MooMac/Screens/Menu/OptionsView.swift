@@ -146,6 +146,9 @@ struct OptionsView: View {
         slider("Camera speed", "When the map moves to a system, fleet or notice.", $prefs.cameraFlySpeed, MooPrefs.cameraSpeedRange) { "\(Moo.num($0, decimals: 2))×" }
         toggle("Move the map from the screen edges", "In fullscreen and borderless modes.", $prefs.edgePanInFullscreen)
         toggle("Keep the zoom level", "When the map moves to a system, fleet or notice.", $prefs.keepZoomOnFocus)
+
+        section("Updates")
+        toggle("Check for new versions", "Asks GitHub when Hatysa opens, and shows a button in the main menu if there is one.", $prefs.checkUpdates)
     }
 
     // MARK: Atajos
